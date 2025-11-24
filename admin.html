@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WorkMetrix - 社労士管理画面</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-navy: #1E3A8A;
+            --primary-blue: #3B82F6;
+            --light-blue: #60A5FA;
+            --purple: #8B5CF6;
+            --pink: #EC4899;
+            --orange: #F97316;
+            --teal: #14B8A6;
+            --bg-white: #FFFFFF;
+            --bg-light: #F3F4F6;
+            --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --text-dark: #1F2937;
+            --text-gray: #6B7280;
+            --border-color: #E5E7EB;
+            --status-high: #EF4444;
+            --status-medium: #F59E0B;
+            --status-normal: #10B981;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            color: var(--text-dark);
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+
+        .admin-page {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            box-shadow: 4px 0 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar-header {
+            padding: 2rem 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .sidebar-logo {
+            width: 40px;
+            height: 40px;
+            margin-bottom: 0.5rem;
+            filter: brightness(0) invert(1);
+        }
+
+        .sidebar-brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: white;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .nav-item {
+            display: block;
+            padding: 0.875rem 1.5rem;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            transition: all 0.3s;
+            border-radius: 8px;
+            margin: 0.25rem 1rem;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            transform: translateX(5px);
+        }
+
+        .main-content {
+            margin-left: 280px;
+            flex: 1;
+            padding: 2rem;
+        }
+
+        .page-header h1 {
+            font-size: 1.875rem;
+            color: var(--primary-navy);
+            margin-bottom: 0.5rem;
+        }
+
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .summary-card {
+            background: var(--bg-white);
+            padding: 1.5rem;
+            border-radius: 16px;
+            box-shadow: var(--shadow-lg);
+            border-left: 4px solid;
+            transition: transform 0.3s ease;
+        }
+
+        .summary-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .summary-card:nth-child(1) {
+            border-left-color: var(--primary-blue);
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.05) 0%, white 100%);
+        }
+
+        .summary-card:nth-child(2) {
+            border-left-color: var(--status-high);
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.05) 0%, white 100%);
+        }
+
+        .summary-card:nth-child(3) {
+            border-left-color: var(--status-normal);
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.05) 0%, white 100%);
+        }
+
+        .summary-card:nth-child(4) {
+            border-left-color: var(--orange);
+            background: linear-gradient(135deg, rgba(249, 115, 22, 0.05) 0%, white 100%);
+        }
+
+        .summary-card-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 0.5rem 0;
+            background: linear-gradient(135deg, var(--primary-navy) 0%, var(--primary-blue) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .clients-section {
+            background: var(--bg-white);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .clients-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .client-card {
+            border: 2px solid transparent;
+            border-radius: 16px;
+            padding: 1.5rem;
+            transition: all 0.3s;
+            background: linear-gradient(white, white) padding-box,
+                        linear-gradient(135deg, var(--primary-blue), var(--purple)) border-box;
+        }
+
+        .client-card:hover {
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            transform: translateY(-5px);
+        }
+
+        .risk-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .risk-badge.high { 
+            background: rgba(239, 68, 68, 0.1); 
+            color: var(--status-high); 
+        }
+        
+        .risk-badge.medium { 
+            background: rgba(245, 158, 11, 0.1); 
+            color: var(--status-medium); 
+        }
+        
+        .risk-badge.normal { 
+            background: rgba(16, 185, 129, 0.1); 
+            color: var(--status-normal); 
+        }
+
+        .btn-logout {
+            width: 100%;
+            padding: 0.5rem;
+            margin-top: 1rem;
+            background: var(--bg-light);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .btn-logout:hover {
+            background: var(--status-high);
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar { display: none; }
+            .main-content { margin-left: 0; }
+            .summary-cards { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body class="admin-page">
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <img src="https://www.genspark.ai/api/files/s/rAaVGyxC?cache_control=3600" class="sidebar-logo">
+            <div class="sidebar-brand">WorkMetrix</div>
+        </div>
+        <nav>
+            <a href="admin.html" class="nav-item active">
+                <i class="fas fa-chart-line"></i> ダッシュボード
+            </a>
+            <a href="admin.html" class="nav-item">
+                <i class="fas fa-building"></i> クライアント管理
+            </a>
+            <a href="company-register.html" class="nav-item">
+                <i class="fas fa-plus-circle"></i> 企業登録
+            </a>
+        </nav>
+        <div style="padding: 1.5rem; position: absolute; bottom: 0; width: 280px;">
+            <div id="user-name">読込中...</div>
+            <button class="btn-logout" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i> ログアウト
+            </button>
+        </div>
+    </aside>
+    
+    <main class="main-content">
+        <div class="page-header">
+            <h1>ダッシュボード</h1>
+            <p>クライアント企業の業務負荷状況</p>
+        </div>
+        
+        <div class="summary-cards">
+            <div class="summary-card">
+                <div>総クライアント数</div>
+                <div class="summary-card-value" id="total-clients">0</div>
+            </div>
+            <div class="summary-card">
+                <div>高リスク企業</div>
+                <div class="summary-card-value" id="high-risk-clients">0</div>
+            </div>
+            <div class="summary-card">
+                <div>総従業員数</div>
+                <div class="summary-card-value" id="total-employees">0</div>
+            </div>
+            <div class="summary-card">
+                <div>平均係数</div>
+                <div class="summary-card-value" id="avg-coefficient">0.0</div>
+            </div>
+        </div>
+        
+        <div class="clients-section">
+            <h2>クライアント企業一覧</h2>
+            <div id="clients-container" class="clients-grid">
+                <div>データを読み込んでいます...</div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function checkAuth() {
+            const userStr = localStorage.getItem('workmetrix_user');
+            if (!userStr) {
+                window.location.href = 'index.html';
+                return null;
+            }
+            const user = JSON.parse(userStr);
+            if (user.role !== 'admin') {
+                alert('管理者権限がありません');
+                window.location.href = 'index.html';
+                return null;
+            }
+            return user;
+        }
+        
+        function logout() {
+            localStorage.removeItem('workmetrix_user');
+            window.location.href = 'index.html';
+        }
+
+        function viewClientDetail(companyId) {
+            window.location.href = `client-detail.html?id=${companyId}`;
+        }
+        
+        async function loadData() {
+            try {
+                // LocalStorageからデータ取得
+                const companies = JSON.parse(localStorage.getItem('workmetrix_companies') || '[]');
+                const clientCompanies = companies.filter(c => c.account_type === 'client_company');
+                
+                const employees = JSON.parse(localStorage.getItem('workmetrix_employees') || '[]');
+                const workRecords = JSON.parse(localStorage.getItem('workmetrix_work_records') || '[]');
+                
+                const allClients = clientCompanies.map(company => {
+                    const companyEmployees = employees.filter(e => e.company_id === company.id);
+                    const companyRecords = workRecords.filter(wr => {
+                        const emp = employees.find(e => e.id === wr.employee_id);
+                        return emp && emp.company_id === company.id;
+                    });
+                    
+                    let latestRecords = {};
+                    companyRecords.forEach(record => {
+                        if (!latestRecords[record.employee_id] || 
+                            record.year_month > latestRecords[record.employee_id].year_month) {
+                            latestRecords[record.employee_id] = record;
+                        }
+                    });
+                    
+                    const records = Object.values(latestRecords);
+                    const avgCoefficient = records.length > 0
+                        ? (records.reduce((sum, r) => sum + (r.coefficient || 0), 0) / records.length).toFixed(1)
+                        : 0;
+                    
+                    const highRiskCount = records.filter(r => r.risk_level === 'high').length;
+                    
+                    let overallRisk = 'normal';
+                    if (highRiskCount > 0) overallRisk = 'high';
+                    else if (records.filter(r => r.risk_level === 'medium').length >= companyEmployees.length * 0.3) overallRisk = 'medium';
+                    
+                    return {
+                        ...company,
+                        employeeCount: companyEmployees.length,
+                        avgCoefficient: parseFloat(avgCoefficient),
+                        highRiskCount,
+                        overallRisk
+                    };
+                });
+                
+                document.getElementById('total-clients').textContent = allClients.length;
+                document.getElementById('high-risk-clients').textContent = 
+                    allClients.filter(c => c.overallRisk === 'high').length;
+                document.getElementById('total-employees').textContent = employees.length;
+                
+                const avgCoef = allClients.length > 0
+                    ? (allClients.reduce((sum, c) => sum + c.avgCoefficient, 0) / allClients.length).toFixed(1)
+                    : '0.0';
+                document.getElementById('avg-coefficient').textContent = avgCoef;
+                
+                const container = document.getElementById('clients-container');
+                if (allClients.length === 0) {
+                    container.innerHTML = '<div>クライアント企業がありません</div>';
+                    return;
+                }
+                
+                container.innerHTML = allClients.map(client => `
+                    <div class="client-card" onclick="viewClientDetail('${client.id}')" style="cursor: pointer;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+                            <h3>${client.company_name}</h3>
+                            <span class="risk-badge ${client.overallRisk}">
+                                ${client.overallRisk === 'high' ? '高リスク' : 
+                                  client.overallRisk === 'medium' ? '中リスク' : '正常'}
+                            </span>
+                        </div>
+                        <div style="font-size: 0.875rem; color: var(--text-gray);">
+                            <div><i class="fas fa-users"></i> ${client.employeeCount}名</div>
+                            <div><i class="fas fa-chart-line"></i> 係数 ${client.avgCoefficient}</div>
+                            <div><i class="fas fa-exclamation-triangle"></i> 高リスク ${client.highRiskCount}名</div>
+                        </div>
+                        <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-color); text-align: center; color: var(--primary-blue); font-weight: 600;">
+                            <i class="fas fa-arrow-right"></i> 詳細を見る
+                        </div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Data load error:', error);
+                document.getElementById('clients-container').innerHTML = 
+                    '<div>データの読み込みに失敗しました</div>';
+            }
+        }
+        
+        window.addEventListener('DOMContentLoaded', async () => {
+            const currentUser = checkAuth();
+            if (!currentUser) return;
+            
+            document.getElementById('user-name').textContent = currentUser.name;
+            await loadData();
+        });
+    </script>
+</body>
+</html>

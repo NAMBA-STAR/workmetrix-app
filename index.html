@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WorkMetrix - ログイン</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+/* ==========================================
+   WorkMetrix - 共通スタイル
+   ========================================== */
+
+:root {
+    /* カラーパレット */
+    --primary-navy: #1E3A8A;
+    --primary-blue: #3B82F6;
+    --light-blue: #60A5FA;
+    --very-light-blue: #DBEAFE;
+    
+    --bg-white: #FFFFFF;
+    --bg-light: #F3F4F6;
+    --bg-dark: #F9FAFB;
+    
+    --text-dark: #1F2937;
+    --text-gray: #6B7280;
+    --text-light: #9CA3AF;
+    
+    --border-color: #E5E7EB;
+    --border-light: #F3F4F6;
+    
+    /* ステータスカラー */
+    --status-high: #EF4444;
+    --status-medium: #F59E0B;
+    --status-low: #10B981;
+    --status-normal: #3B82F6;
+    
+    /* シャドウ */
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+    
+    /* フォント */
+    --font-primary: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: var(--font-primary);
+    color: var(--text-dark);
+    background-color: var(--bg-light);
+    line-height: 1.6;
+}
+
+/* ==========================================
+   ログイン画面スタイル
+   ========================================== */
+
+.login-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.login-page::before {
+    content: '';
+    position: absolute;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+    background-size: 50px 50px;
+    animation: moveBackground 20s linear infinite;
+}
+
+@keyframes moveBackground {
+    0% { transform: translate(0, 0); }
+    100% { transform: translate(50px, 50px); }
+}
+
+.login-container {
+    width: 100%;
+    max-width: 450px;
+    max-height: 90vh;
+    overflow-y: auto;
+    position: relative;
+    z-index: 1;
+}
+
+.login-card {
+    background: var(--bg-white);
+    border-radius: 24px;
+    padding: 2rem 2rem;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    animation: fadeInUp 0.5s ease-out;
+    position: relative;
+    z-index: 1;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    margin: 1rem 0;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.logo-section {
+    text-align: center;
+    margin-bottom: 1.5rem;
+}
+
+.logo {
+    width: 60px;
+    height: 60px;
+    margin-bottom: 0.5rem;
+    animation: fadeIn 0.8s ease-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.brand-name {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--primary-navy);
+    margin-bottom: 0.25rem;
+    letter-spacing: -0.5px;
+}
+
+.tagline {
+    color: var(--text-gray);
+    font-size: 0.8125rem;
+    font-weight: 500;
+}
+
+/* フォームスタイル */
+.login-form {
+    margin-bottom: 1.5rem;
+}
+
+.form-group {
+    margin-bottom: 1rem;
+    position: relative;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+    color: var(--text-dark);
+    font-weight: 600;
+    font-size: 0.875rem;
+}
+
+.form-group label i {
+    margin-right: 0.5rem;
+    color: var(--primary-blue);
+}
+
+.password-input-wrapper {
+    position: relative;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 2px solid var(--border-color);
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    font-family: var(--font-primary);
+}
+
+.password-input-wrapper input {
+    padding-right: 2.5rem;
+}
+
+.toggle-password {
+    position: absolute;
+    right: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: var(--text-gray);
+    cursor: pointer;
+    padding: 0.25rem;
+    font-size: 1.1rem;
+    transition: color 0.3s ease;
+}
+
+.toggle-password:hover {
+    color: var(--primary-blue);
+}
+
+.form-group input:focus {
+    outline: none;
+    border-color: var(--primary-blue);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.form-options {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    font-size: 0.875rem;
+}
+
+.checkbox-label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    color: var(--text-gray);
+}
+
+.checkbox-label input {
+    margin-right: 0.5rem;
+    cursor: pointer;
+}
+
+.forgot-password {
+    color: var(--primary-blue);
+    text-decoration: none;
+    font-weight: 600;
+    transition: color 0.3s ease;
+}
+
+.forgot-password:hover {
+    color: var(--primary-navy);
+}
+
+/* ボタンスタイル */
+.btn-primary {
+    width: 100%;
+    padding: 1rem 1.5rem;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+}
+
+.btn-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 15px 30px rgba(102, 126, 234, 0.5);
+    background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+}
+
+.btn-primary:active {
+    transform: translateY(-1px);
+}
+
+/* デモリンク */
+.demo-links {
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border-color);
+}
+
+.demo-text {
+    text-align: center;
+    color: var(--text-gray);
+    font-size: 0.875rem;
+    margin-bottom: 1rem;
+    font-weight: 600;
+}
+
+.demo-buttons {
+    display: flex;
+    gap: 1rem;
+    flex-direction: column;
+}
+
+.btn-demo {
+    padding: 0.75rem 1rem;
+    background: var(--bg-light);
+    color: var(--text-dark);
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.875rem;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: 2px solid var(--border-color);
+}
+
+.btn-demo:hover {
+    background: var(--primary-blue);
+    color: white;
+    border-color: var(--primary-blue);
+    transform: translateX(5px);
+}
+
+.btn-demo i {
+    font-size: 1rem;
+}
+
+.register-link {
+    text-align: center;
+    margin-top: 1.5rem;
+    color: var(--text-gray);
+    font-size: 0.875rem;
+}
+
+.register-link a {
+    color: var(--primary-blue);
+    text-decoration: none;
+    font-weight: 600;
+    transition: color 0.3s ease;
+}
+
+.register-link a:hover {
+    color: var(--primary-navy);
+}
+
+.login-footer {
+    text-align: center;
+    margin-top: 2rem;
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 0.875rem;
+}
+
+.error-message {
+    background-color: #FEE2E2;
+    color: #991B1B;
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+    font-size: 0.875rem;
+    display: none;
+}
+
+.error-message.show {
+    display: block;
+}
+
+/* レスポンシブ */
+@media (max-width: 480px) {
+    .login-page {
+        padding: 1rem;
+    }
+    
+    .login-card {
+        padding: 2rem 1.5rem;
+    }
+    
+    .brand-name {
+        font-size: 1.5rem;
+    }
+}
+    </style>
+</head>
+<body class="login-page">
+    <div class="login-container">
+        <div class="login-card">
+            <div class="logo-section">
+                <img src="https://www.genspark.ai/api/files/s/rAaVGyxC?cache_control=3600" alt="WorkMetrix Logo" class="logo">
+                <h1 class="brand-name">WorkMetrix</h1>
+                <p class="tagline">業務負荷係数管理システム</p>
+            </div>
+            
+            <div id="error-message" class="error-message"></div>
+            
+            <form class="login-form" id="login-form">
+                <div class="form-group">
+                    <label for="email">
+                        <i class="fas fa-envelope"></i>
+                        メールアドレス
+                    </label>
+                    <input 
+                        type="email" 
+                        id="email" 
+                        name="email"
+                        placeholder="example@company.com"
+                        required
+                    >
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">
+                        <i class="fas fa-lock"></i>
+                        パスワード
+                    </label>
+                    <div class="password-input-wrapper">
+                        <input 
+                            type="password" 
+                            id="password" 
+                            name="password"
+                            placeholder="••••••••"
+                            required
+                        >
+                        <button type="button" class="toggle-password" id="toggle-password">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="form-options">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="remember">
+                        <span>ログイン状態を保持</span>
+                    </label>
+                    <a href="#" class="forgot-password">パスワードをお忘れですか？</a>
+                </div>
+                
+                <button type="button" id="login-btn" class="btn-primary" onclick="handleLogin()">
+                    ログイン
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+            </form>
+            
+            <div class="register-link">
+                アカウントをお持ちでない方は
+                <a href="register.html">新規登録</a>
+            </div>
+            
+            <div class="demo-links">
+                <p class="demo-text">デモアカウント</p>
+                <div class="demo-buttons">
+                    <a href="admin.html" class="btn-demo">
+                        <i class="fas fa-user-tie"></i>
+                        社労士管理画面
+                    </a>
+                    <a href="client.html" class="btn-demo">
+                        <i class="fas fa-building"></i>
+                        クライアント画面
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="login-footer">
+            <p>&copy; 2024 WorkMetrix. All rights reserved.</p>
+        </div>
+    </div>
+
+    <script>
+        // パスワード表示切替
+        document.getElementById('toggle-password').addEventListener('click', function() {
+            const passwordInput = document.getElementById('password');
+            const icon = this.querySelector('i');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        });
+
+        // 初回アクセス時の完全なダミーデータ初期化
+        function initializeDemoData() {
+            if (!localStorage.getItem('workmetrix_db_initialized')) {
+                console.log('Initializing demo data...');
+                
+                // ユーザーデータ
+                const users = [
+                    {id: 'user-admin-001', email: 'admin@workmetrix-sr.jp', password: 'password123', name: '管理者', role: 'admin', company_id: 'company-admin-001'},
+                    {id: 'user-001', email: 'sato@techno.co.jp', password: 'password123', name: '佐藤 太郎', role: 'client', company_id: 'company-001'},
+                    {id: 'user-002', email: 'tanaka@marketing.co.jp', password: 'password123', name: '田中 花子', role: 'client', company_id: 'company-002'},
+                    {id: 'user-003', email: 'suzuki@global-mfg.co.jp', password: 'password123', name: '鈴木 一郎', role: 'client', company_id: 'company-003'}
+                ];
+                
+                // 企業データ
+                const companies = [
+                    {id: 'company-admin-001', company_name: 'ワークメトリックス社労士事務所', prefecture: '東京都', industry: 'サービス業', account_type: 'admin_office', employee_count: 5, status: 'active'},
+                    {id: 'company-001', company_name: '株式会社テクノロジーソリューションズ', prefecture: '東京都', industry: '情報通信業', account_type: 'client_company', employee_count: 50, status: 'active'},
+                    {id: 'company-002', company_name: '株式会社マーケティングプラン', prefecture: '大阪府', industry: 'サービス業', account_type: 'client_company', employee_count: 30, status: 'active'},
+                    {id: 'company-003', company_name: '株式会社グローバル製造', prefecture: '愛知県', industry: '製造業', account_type: 'client_company', employee_count: 120, status: 'active'}
+                ];
+                
+                // 従業員データ
+                const employees = [
+                    {id: 'emp-001-001', company_id: 'company-001', name: '山田 太郎', department: '開発部', position: '部長', hire_date: '2015-06-15', status: 'active'},
+                    {id: 'emp-001-002', company_id: 'company-001', name: '佐藤 花子', department: '開発部', position: '主任', hire_date: '2017-04-01', status: 'active'},
+                    {id: 'emp-001-003', company_id: 'company-001', name: '鈴木 一郎', department: '営業部', position: '主任', hire_date: '2018-10-01', status: 'active'},
+                    {id: 'emp-001-004', company_id: 'company-001', name: '田中 美咲', department: '開発部', position: '一般', hire_date: '2020-04-01', status: 'active'},
+                    {id: 'emp-001-005', company_id: 'company-001', name: '高橋 健太', department: '総務部', position: '一般', hire_date: '2021-07-01', status: 'active'},
+                    {id: 'emp-001-006', company_id: 'company-001', name: '伊藤 真理', department: '開発部', position: '一般', hire_date: '2022-04-01', status: 'active'},
+                    {id: 'emp-001-007', company_id: 'company-001', name: '渡辺 誠', department: '営業部', position: '一般', hire_date: '2023-04-01', status: 'active'},
+                    {id: 'emp-002-001', company_id: 'company-002', name: '小林 修', department: '企画部', position: '部長', hire_date: '2018-03-20', status: 'active'},
+                    {id: 'emp-002-002', company_id: 'company-002', name: '中村 美奈子', department: 'デザイン部', position: '主任', hire_date: '2019-05-15', status: 'active'},
+                    {id: 'emp-002-003', company_id: 'company-002', name: '横山 博之', department: '企画部', position: '一般', hire_date: '2020-08-01', status: 'active'},
+                    {id: 'emp-002-004', company_id: 'company-002', name: '山口 さくら', department: 'デザイン部', position: '一般', hire_date: '2021-04-01', status: 'active'},
+                    {id: 'emp-002-005', company_id: 'company-002', name: '木村 大輔', department: '営業部', position: '一般', hire_date: '2022-10-01', status: 'active'},
+                    {id: 'emp-003-001', company_id: 'company-003', name: '井上 正一', department: '製造部', position: '部長', hire_date: '2010-09-10', status: 'active'},
+                    {id: 'emp-003-002', company_id: 'company-003', name: '松本 康弘', department: '製造部', position: '次長', hire_date: '2012-04-01', status: 'active'},
+                    {id: 'emp-003-003', company_id: 'company-003', name: '加藤 智子', department: '品質保証部', position: '主任', hire_date: '2014-07-01', status: 'active'},
+                    {id: 'emp-003-004', company_id: 'company-003', name: '吉田 明', department: '製造部', position: '一般', hire_date: '2016-04-01', status: 'active'},
+                    {id: 'emp-003-005', company_id: 'company-003', name: '村上 遥香', department: '製造部', position: '一般', hire_date: '2018-04-01', status: 'active'},
+                    {id: 'emp-003-006', company_id: 'company-003', name: '岡田 諒', department: '品質保証部', position: '一般', hire_date: '2020-04-01', status: 'active'},
+                    {id: 'emp-003-007', company_id: 'company-003', name: '前田 大輔', department: '製造部', position: '一般', hire_date: '2022-04-01', status: 'active'}
+                ];
+                
+                // 勤怠データ（簡易版）
+                const workRecords = [];
+                const months = ['2024-09', '2024-10', '2024-11'];
+                let counter = 1;
+                employees.forEach(emp => {
+                    months.forEach(month => {
+                        const overtime = Math.floor(Math.random() * 30) + 10;
+                        const night = Math.floor(Math.random() * 8);
+                        const holiday = Math.floor(Math.random() * 12);
+                        const coeff = parseFloat((1.0 + overtime * 0.01 + night * 0.02 + holiday * 0.03).toFixed(2));
+                        const risk = coeff >= 1.5 || overtime >= 30 ? 'high' : coeff >= 1.3 || overtime >= 20 ? 'medium' : 'normal';
+                        
+                        workRecords.push({
+                            id: 'work-' + counter++,
+                            employee_id: emp.id,
+                            year_month: month,
+                            work_hours: 160,
+                            overtime_hours: overtime,
+                            night_overtime_hours: night,
+                            holiday_work_hours: holiday,
+                            coefficient: coeff,
+                            risk_level: risk
+                        });
+                    });
+                });
+                
+                localStorage.setItem('workmetrix_users', JSON.stringify(users));
+                localStorage.setItem('workmetrix_companies', JSON.stringify(companies));
+                localStorage.setItem('workmetrix_employees', JSON.stringify(employees));
+                localStorage.setItem('workmetrix_work_records', JSON.stringify(workRecords));
+                localStorage.setItem('workmetrix_db_initialized', 'true');
+                
+                console.log('Demo data initialized successfully!');
+                console.log('Users:', users.length);
+                console.log('Companies:', companies.length);
+                console.log('Employees:', employees.length);
+                console.log('Work records:', workRecords.length);
+            }
+        }
+
+        // ページ読み込み時にデータ初期化
+        initializeDemoData();
+
+        // グローバル関数として定義（onclick属性から呼び出せるように）
+        window.handleLogin = function() {
+            console.log('=== handleLogin called ===');
+            
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const errorMessage = document.getElementById('error-message');
+            
+            console.log('Email:', email);
+            console.log('Password:', password);
+            
+            try {
+                // LocalStorageからユーザーデータ取得
+                const users = JSON.parse(localStorage.getItem('workmetrix_users') || '[]');
+                console.log('Available users:', users.length);
+                console.log('Users:', users);
+                
+                // ユーザー検索（メール + パスワード）
+                const user = users.find(u => u.email === email && u.password === password);
+                console.log('Found user:', user);
+                
+                if (user) {
+                    // ログイン成功
+                    console.log('Login successful! Redirecting to', user.role === 'admin' ? 'admin.html' : 'client.html');
+                    
+                    localStorage.setItem('workmetrix_user', JSON.stringify({
+                        id: user.id,
+                        email: user.email,
+                        name: user.name,
+                        role: user.role,
+                        company_id: user.company_id
+                    }));
+                    
+                    // 一時的：ログイン成功メッセージを表示
+                    alert(`ログイン成功！\n名前: ${user.name}\n役割: ${user.role === 'admin' ? '管理者' : 'クライアント'}\nメール: ${user.email}\n\n※現在の公開環境では複数HTMLページの遷移に対応していない可能性があります。\nPreviewモードでテストしてください。`);
+                    
+                    // 役割に応じて画面遷移（公開環境では404になる可能性あり）
+                    if (user.role === 'admin') {
+                        window.location.href = 'admin.html';
+                    } else {
+                        window.location.href = 'client.html';
+                    }
+                } else {
+                    // ログイン失敗
+                    console.log('Login failed: user not found');
+                    errorMessage.textContent = 'メールアドレスまたはパスワードが正しくありません';
+                    errorMessage.classList.add('show');
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                errorMessage.textContent = 'ログイン処理中にエラーが発生しました: ' + error.message;
+                errorMessage.classList.add('show');
+            }
+        };
+    </script>
+</body>
+</html>

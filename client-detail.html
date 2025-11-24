@@ -1,0 +1,1531 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WorkMetrix - クライアント詳細</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-navy: #1E3A8A;
+            --primary-blue: #3B82F6;
+            --light-blue: #60A5FA;
+            --purple: #8B5CF6;
+            --pink: #EC4899;
+            --orange: #F97316;
+            --teal: #14B8A6;
+            --bg-white: #FFFFFF;
+            --bg-light: #F3F4F6;
+            --text-dark: #1F2937;
+            --text-gray: #6B7280;
+            --border-color: #E5E7EB;
+            --status-high: #EF4444;
+            --status-medium: #F59E0B;
+            --status-normal: #10B981;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            color: var(--text-dark);
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+
+        .admin-page {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            box-shadow: 4px 0 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar-header {
+            padding: 2rem 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .sidebar-logo {
+            width: 40px;
+            height: 40px;
+            margin-bottom: 0.5rem;
+            filter: brightness(0) invert(1);
+        }
+
+        .sidebar-brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: white;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .nav-item {
+            display: block;
+            padding: 0.875rem 1.5rem;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            transition: all 0.3s;
+            border-radius: 8px;
+            margin: 0.25rem 1rem;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            transform: translateX(5px);
+        }
+
+        .main-content {
+            margin-left: 280px;
+            flex: 1;
+            padding: 2rem;
+        }
+
+        .page-header {
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .page-header h1 {
+            font-size: 1.875rem;
+            color: var(--primary-navy);
+            margin-bottom: 0.5rem;
+        }
+
+        .btn-back {
+            padding: 0.75rem 1.5rem;
+            background: var(--bg-white);
+            color: var(--text-dark);
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-back:hover {
+            background: var(--primary-blue);
+            color: white;
+            border-color: var(--primary-blue);
+        }
+
+        .company-info-card {
+            background: var(--bg-white);
+            padding: 2rem;
+            border-radius: 16px;
+            box-shadow: var(--shadow-lg);
+            margin-bottom: 2rem;
+        }
+
+        .company-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1.5rem;
+        }
+
+        .company-name {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .risk-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 12px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .risk-badge.high {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--status-high);
+        }
+
+        .risk-badge.medium {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--status-medium);
+        }
+
+        .risk-badge.normal {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--status-normal);
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            padding: 1.5rem;
+            background: var(--bg-light);
+            border-radius: 12px;
+        }
+
+        .info-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .info-label {
+            font-size: 0.875rem;
+            color: var(--text-gray);
+            margin-bottom: 0.5rem;
+        }
+
+        .info-value {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .summary-card {
+            background: var(--bg-white);
+            padding: 1.5rem;
+            border-radius: 16px;
+            box-shadow: var(--shadow-lg);
+            border-left: 4px solid;
+            transition: transform 0.3s ease;
+        }
+
+        .summary-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .summary-card:nth-child(1) {
+            border-left-color: var(--primary-blue);
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.05) 0%, white 100%);
+        }
+
+        .summary-card:nth-child(2) {
+            border-left-color: var(--status-high);
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.05) 0%, white 100%);
+        }
+
+        .summary-card:nth-child(3) {
+            border-left-color: var(--status-normal);
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.05) 0%, white 100%);
+        }
+
+        .summary-card:nth-child(4) {
+            border-left-color: var(--orange);
+            background: linear-gradient(135deg, rgba(249, 115, 22, 0.05) 0%, white 100%);
+        }
+
+        .summary-card-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 0.5rem 0;
+            background: linear-gradient(135deg, var(--primary-navy) 0%, var(--primary-blue) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .charts-section {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .chart-card {
+            background: var(--bg-white);
+            padding: 1.5rem;
+            border-radius: 16px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .chart-card h3 {
+            font-size: 1.125rem;
+            color: var(--text-dark);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .chart-card h3 i {
+            color: var(--purple);
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+
+        .employees-section {
+            background: var(--bg-white);
+            padding: 1.5rem;
+            border-radius: 16px;
+            box-shadow: var(--shadow-lg);
+            margin-top: 2rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        tbody tr {
+            transition: all 0.3s;
+        }
+
+        tbody tr:hover {
+            background: linear-gradient(90deg, rgba(139, 92, 246, 0.05) 0%, transparent 100%);
+            transform: scale(1.01);
+        }
+
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background: linear-gradient(135deg, var(--purple) 0%, var(--pink) 100%);
+            font-weight: 600;
+            color: white;
+            text-transform: uppercase;
+            font-size: 0.875rem;
+            letter-spacing: 0.5px;
+        }
+
+        th:first-child {
+            border-top-left-radius: 8px;
+        }
+
+        th:last-child {
+            border-top-right-radius: 8px;
+        }
+
+        .btn-edit-company {
+            padding: 0.5rem 1rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .btn-edit-company:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s;
+        }
+
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideIn 0.3s;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-header h3 {
+            font-size: 1.5rem;
+            color: var(--text-dark);
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-gray);
+            transition: color 0.3s;
+        }
+
+        .close-btn:hover {
+            color: var(--text-dark);
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-dark);
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: var(--purple);
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 1rem 1.5rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(102, 126, 234, 0.5);
+        }
+
+        .alert {
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            font-size: 0.875rem;
+            display: none;
+        }
+
+        .alert.show {
+            display: block;
+        }
+
+        .alert-success {
+            background-color: #D1FAE5;
+            color: #065F46;
+        }
+
+        .alert-error {
+            background-color: #FEE2E2;
+            color: #991B1B;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                display: none;
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .summary-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .charts-section {
+                grid-template-columns: 1fr;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .btn-action {
+            border: none;
+            padding: 0.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.875rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+        }
+        
+        .btn-ai {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-ai:hover {
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+<body class="admin-page">
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <img src="https://www.genspark.ai/api/files/s/rAaVGyxC?cache_control=3600" class="sidebar-logo">
+            <div class="sidebar-brand">WorkMetrix</div>
+        </div>
+        <nav>
+            <a href="admin.html" class="nav-item">
+                <i class="fas fa-chart-line"></i> ダッシュボード
+            </a>
+            <a href="#" class="nav-item active">
+                <i class="fas fa-building"></i> クライアント管理
+            </a>
+        </nav>
+        <div style="padding: 1.5rem; position: absolute; bottom: 0; width: 280px; background: linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.1) 100%);">
+            <div id="user-name" style="color: white; font-weight: 600; margin-bottom: 0.5rem;">読込中...</div>
+            <button class="btn-logout" onclick="logout()" style="width: 100%; padding: 0.5rem; background: rgba(255,255,255,0.2); border: 2px solid white; border-radius: 8px; color: white; cursor: pointer; font-weight: 600;">
+                <i class="fas fa-sign-out-alt"></i> ログアウト
+            </button>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <div class="page-header">
+            <div>
+                <h1 id="page-title">クライアント詳細</h1>
+                <p id="page-subtitle">従業員の業務負荷状況を確認</p>
+            </div>
+            <a href="admin.html" class="btn-back">
+                <i class="fas fa-arrow-left"></i>
+                一覧に戻る
+            </a>
+        </div>
+
+        <div class="company-info-card">
+            <div class="company-header">
+                <div>
+                    <div class="company-name" id="company-name">読込中...</div>
+                    <p style="color: var(--text-gray); font-size: 0.875rem;">クライアント企業</p>
+                </div>
+                <div style="display: flex; gap: 0.5rem; align-items: center;">
+                    <button class="btn-edit-company" onclick="openEditCompanyModal()">
+                        <i class="fas fa-edit"></i> 企業情報を編集
+                    </button>
+                    <span class="risk-badge" id="risk-badge">正常</span>
+                </div>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="info-label">従業員数</div>
+                    <div class="info-value" id="employee-count">0</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">平均係数</div>
+                    <div class="info-value" id="avg-coef">0.0</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">高リスク従業員</div>
+                    <div class="info-value" id="high-risk">0</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="upload-section" style="background: var(--bg-white); padding: 1.5rem; border-radius: 16px; box-shadow: var(--shadow-lg); margin-bottom: 2rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <h3><i class="fas fa-upload"></i> データアップロード</h3>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem;">
+                <div style="border: 2px dashed var(--border-color); border-radius: 12px; padding: 2rem; text-align: center; cursor: pointer; transition: all 0.3s;" onclick="document.getElementById('employee-csv').click()">
+                    <i class="fas fa-users" style="font-size: 2rem; color: var(--purple); margin-bottom: 0.5rem;"></i>
+                    <h4 style="margin-bottom: 0.5rem;">従業員データ</h4>
+                    <p style="color: var(--text-gray); font-size: 0.875rem;">CSVファイルをアップロード</p>
+                    <input type="file" id="employee-csv" accept=".csv" style="display: none;" onchange="uploadEmployeeCsv(event)">
+                </div>
+                <div style="border: 2px dashed var(--border-color); border-radius: 12px; padding: 2rem; text-align: center; cursor: pointer; transition: all 0.3s;" onclick="document.getElementById('work-record-csv').click()">
+                    <i class="fas fa-clock" style="font-size: 2rem; color: var(--teal); margin-bottom: 0.5rem;"></i>
+                    <h4 style="margin-bottom: 0.5rem;">勤怠データ</h4>
+                    <p style="color: var(--text-gray); font-size: 0.875rem;">CSVファイルをアップロード</p>
+                    <input type="file" id="work-record-csv" accept=".csv" style="display: none;" onchange="uploadWorkRecordCsv(event)">
+                </div>
+            </div>
+            <div style="margin-top: 1rem; padding: 1rem; background: var(--bg-light); border-radius: 8px;">
+                <p style="font-size: 0.875rem; color: var(--text-gray); margin-bottom: 0.5rem;">
+                    <i class="fas fa-info-circle"></i> 
+                    <strong>CSVフォーマット:</strong>
+                </p>
+                <p style="font-size: 0.75rem; color: var(--text-gray); margin-left: 1.5rem;">
+                    • 従業員データ: 氏名, 部署, 役職, 入社日<br>
+                    • 勤怠データ: 従業員名, 年月, 勤務時間, 残業時間, 深夜残業時間, 休日労働時間
+                </p>
+            </div>
+        </div>
+
+        <!-- 賃金台帳・タイムカード自動判定アップロード -->
+        <div style="background: linear-gradient(135deg, rgba(139, 92, 246, 0.05) 0%, rgba(236, 72, 153, 0.05) 100%); padding: 1.5rem; border-radius: 16px; box-shadow: var(--shadow-lg); margin-bottom: 2rem; border: 2px solid var(--purple);">
+            <h3 style="margin-bottom: 1rem; color: var(--purple);"><i class="fas fa-magic"></i> 賃金台帳・タイムカード自動読込</h3>
+            <p style="font-size: 0.875rem; color: var(--text-gray); margin-bottom: 1rem;">
+                賃金台帳やタイムカードをアップロードすると、時間外・深夜・休日労働時間を自動で読み取ります
+            </p>
+            <div style="border: 2px dashed var(--purple); border-radius: 12px; padding: 2rem; text-align: center; cursor: pointer; background: white;" onclick="document.getElementById('payroll-csv').click()">
+                <i class="fas fa-file-invoice" style="font-size: 3rem; color: var(--purple); margin-bottom: 1rem;"></i>
+                <h4 style="margin-bottom: 0.5rem; color: var(--text-dark);">賃金台帳・タイムカードをアップロード</h4>
+                <p style="color: var(--text-gray); font-size: 0.875rem;">CSV形式のファイルを選択またはドラッグ&ドロップ</p>
+                <input type="file" id="payroll-csv" accept=".csv" style="display: none;" onchange="handlePayrollUpload(event)">
+            </div>
+            <div style="margin-top: 1rem; padding: 1rem; background: white; border-radius: 8px; border-left: 4px solid var(--teal);">
+                <p style="font-size: 0.875rem; color: var(--text-dark); font-weight: 600; margin-bottom: 0.5rem;">
+                    <i class="fas fa-check-circle" style="color: var(--teal);"></i> 対応フォーマット
+                </p>
+                <p style="font-size: 0.75rem; color: var(--text-gray); line-height: 1.8;">
+                    • ヘッダー行に「従業員名」「年月」「時間外」「深夜」「休日」が含まれていればOK<br>
+                    • 列の順序は自由（自動判定します）<br>
+                    • 様々な表記に対応（残業/時間外、氏名/従業員名など）
+                </p>
+            </div>
+        </div>
+
+        <div class="summary-cards">
+            <div class="summary-card">
+                <div>総従業員数</div>
+                <div class="summary-card-value" id="total-employees">0</div>
+            </div>
+            <div class="summary-card">
+                <div>高リスク従業員</div>
+                <div class="summary-card-value" id="high-risk-count">0</div>
+            </div>
+            <div class="summary-card">
+                <div>平均係数</div>
+                <div class="summary-card-value" id="avg-coefficient">0.0</div>
+            </div>
+            <div class="summary-card">
+                <div>平均残業時間</div>
+                <div class="summary-card-value" id="avg-overtime">0h</div>
+            </div>
+        </div>
+
+        <div class="charts-section">
+            <div class="chart-card">
+                <h3><i class="fas fa-chart-line"></i> 月別係数推移</h3>
+                <div class="chart-container">
+                    <canvas id="monthlyChart"></canvas>
+                </div>
+            </div>
+            <div class="chart-card">
+                <h3><i class="fas fa-chart-bar"></i> 部署別平均係数</h3>
+                <div class="chart-container">
+                    <canvas id="departmentChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="employees-section">
+            <h2>従業員一覧</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>氏名</th>
+                        <th>部署</th>
+                        <th>役職</th>
+                        <th>勤務時間</th>
+                        <th>残業時間</th>
+                        <th>深夜残業</th>
+                        <th>休日労働</th>
+                        <th>係数</th>
+                        <th>リスク</th>
+                        <th>AI分析</th>
+                    </tr>
+                </thead>
+                <tbody id="employees-tbody">
+                    <tr>
+                        <td colspan="10" style="text-align: center;">データを読み込んでいます...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <!-- プレビューモーダル -->
+    <div id="preview-modal" class="modal">
+        <div class="modal-content" style="max-width: 800px;">
+            <div class="modal-header">
+                <h3><i class="fas fa-eye"></i> アップロード内容のプレビュー</h3>
+                <button class="close-btn" onclick="closePreviewModal()">&times;</button>
+            </div>
+
+            <div id="preview-summary" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1.5rem;">
+                <div style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, white 100%); padding: 1rem; border-radius: 8px; border-left: 4px solid var(--status-normal);">
+                    <div style="font-size: 0.875rem; color: var(--text-gray);">✅ 成功</div>
+                    <div style="font-size: 1.5rem; font-weight: 700; color: var(--status-normal);" id="preview-success-count">0</div>
+                </div>
+                <div style="background: linear-gradient(135deg, rgba(245, 158, 11, 0.1) 0%, white 100%); padding: 1rem; border-radius: 8px; border-left: 4px solid var(--status-medium);">
+                    <div style="font-size: 0.875rem; color: var(--text-gray);">⚠️ 警告</div>
+                    <div style="font-size: 1.5rem; font-weight: 700; color: var(--status-medium);" id="preview-warning-count">0</div>
+                </div>
+                <div style="background: linear-gradient(135deg, rgba(239, 68, 68, 0.1) 0%, white 100%); padding: 1rem; border-radius: 8px; border-left: 4px solid var(--status-high);">
+                    <div style="font-size: 0.875rem; color: var(--text-gray);">❌ エラー</div>
+                    <div style="font-size: 1.5rem; font-weight: 700; color: var(--status-high);" id="preview-error-count">0</div>
+                </div>
+            </div>
+
+            <div id="preview-details" style="max-height: 400px; overflow-y: auto; background: var(--bg-light); padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem;">
+                <!-- プレビュー詳細がここに表示される -->
+            </div>
+
+            <div style="display: flex; gap: 1rem;">
+                <button class="btn-primary" onclick="confirmAndSave()" id="confirm-save-btn" style="flex: 1;">
+                    <i class="fas fa-check"></i> 正常データを保存
+                </button>
+                <button onclick="closePreviewModal()" style="flex: 1; padding: 1rem; background: var(--bg-light); border: 2px solid var(--border-color); border-radius: 12px; cursor: pointer; font-weight: 600;">
+                    <i class="fas fa-times"></i> キャンセル
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 企業情報編集モーダル -->
+    <div id="company-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>企業情報を編集</h3>
+                <button class="close-btn" onclick="closeCompanyModal()">&times;</button>
+            </div>
+            <div id="company-success" class="alert alert-success"></div>
+            <div id="company-error" class="alert alert-error"></div>
+            <form id="company-form">
+                <input type="hidden" id="company-id">
+                <div class="form-group">
+                    <label><i class="fas fa-building"></i> 企業名</label>
+                    <input type="text" id="company-name-input" required>
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-users"></i> 従業員数</label>
+                    <input type="number" id="employee-count-input" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-toggle-on"></i> ステータス</label>
+                    <select id="company-status">
+                        <option value="active">アクティブ</option>
+                        <option value="inactive">非アクティブ</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-comment"></i> 備考</label>
+                    <textarea id="company-notes" rows="3" placeholder="特記事項があれば入力してください"></textarea>
+                </div>
+                <button type="submit" class="btn-primary">保存</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/payroll-parser.js"></script>
+    <script>
+        let previewData = null;
+
+        function checkAuth() {
+            const userStr = localStorage.getItem('workmetrix_user');
+            if (!userStr) {
+                window.location.href = 'index.html';
+                return null;
+            }
+            const user = JSON.parse(userStr);
+            if (user.role !== 'admin') {
+                alert('管理者権限がありません');
+                window.location.href = 'index.html';
+                return null;
+            }
+            return user;
+        }
+
+        function logout() {
+            localStorage.removeItem('workmetrix_user');
+            window.location.href = 'index.html';
+        }
+
+        function getCompanyIdFromUrl() {
+            const params = new URLSearchParams(window.location.search);
+            return params.get('id');
+        }
+
+        let currentCompany = null;
+
+        // 賃金台帳アップロード処理
+        async function handlePayrollUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                try {
+                    const csvText = e.target.result;
+                    const parser = new PayrollParser();
+                    
+                    // CSVをパース
+                    const parseResults = parser.parseCSV(csvText);
+                    
+                    // 従業員マッチング検証
+                    const companyId = getCompanyIdFromUrl();
+                    const validatedResults = await validateEmployees(parseResults, companyId);
+                    
+                    // プレビュー表示
+                    showPreview(validatedResults);
+                    
+                } catch (error) {
+                    console.error('CSV parse error:', error);
+                    alert('CSVファイルの読み込みに失敗しました:\n' + error.message);
+                }
+            };
+            
+            reader.readAsText(file, 'UTF-8');
+        }
+
+        function showPreview(results) {
+            previewData = results;
+            
+            // 件数を表示
+            document.getElementById('preview-success-count').textContent = results.successRows.length;
+            document.getElementById('preview-warning-count').textContent = 0;
+            document.getElementById('preview-error-count').textContent = results.errorRows.length;
+            
+            // 詳細リストを生成
+            const detailsHtml = results.allRows.map(row => {
+                const icon = row.success ? '✅' : '❌';
+                const bgColor = row.success ? 
+                    'background: linear-gradient(90deg, rgba(16, 185, 129, 0.05) 0%, white 100%);' :
+                    'background: linear-gradient(90deg, rgba(239, 68, 68, 0.05) 0%, white 100%);';
+                
+                let details = '';
+                if (row.success) {
+                    details = `
+                        <strong>${row.data.employeeName}</strong> (${row.data.yearMonth})
+                        → 残業${row.data.overtimeHours}h + 深夜${row.data.nightOvertimeHours}h + 休日${row.data.holidayWorkHours}h
+                        = <strong>係数 ${row.data.coefficient}</strong>
+                        <span class="risk-badge ${row.data.riskLevel}" style="margin-left: 0.5rem;">
+                            ${row.data.riskLevel === 'high' ? '高' : row.data.riskLevel === 'medium' ? '中' : '正常'}
+                        </span>
+                    `;
+                } else {
+                    const errorMsg = [...row.errors, ...row.warnings].join(', ');
+                    details = `
+                        <strong>${row.data.employeeName || '不明'}</strong>
+                        → <span style="color: var(--status-high);">${errorMsg}</span>
+                    `;
+                }
+                
+                return `
+                    <div style="${bgColor} padding: 1rem; margin-bottom: 0.5rem; border-radius: 8px; font-size: 0.875rem;">
+                        ${icon} ${row.rowNumber}行目: ${details}
+                    </div>
+                `;
+            }).join('');
+            
+            document.getElementById('preview-details').innerHTML = detailsHtml;
+            
+            // 保存ボタンの状態
+            const saveBtn = document.getElementById('confirm-save-btn');
+            if (results.successRows.length === 0) {
+                saveBtn.disabled = true;
+                saveBtn.textContent = '保存可能なデータがありません';
+            } else {
+                saveBtn.disabled = false;
+                saveBtn.innerHTML = `<i class="fas fa-check"></i> ${results.successRows.length}件のデータを保存`;
+            }
+            
+            // モーダルを表示
+            document.getElementById('preview-modal').classList.add('show');
+        }
+
+        function closePreviewModal() {
+            document.getElementById('preview-modal').classList.remove('show');
+            previewData = null;
+            document.getElementById('payroll-csv').value = '';
+        }
+
+        async function confirmAndSave() {
+            if (!previewData || previewData.successRows.length === 0) return;
+            
+            const saveBtn = document.getElementById('confirm-save-btn');
+            saveBtn.disabled = true;
+            saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 保存中...';
+            
+            try {
+                const savedCount = await saveWorkRecords(previewData.successRows);
+                
+                closePreviewModal();
+                
+                const message = `${savedCount.success}件のデータを保存しました。`;
+                const skippedMsg = previewData.errorRows.length > 0 ? 
+                    `\n${previewData.errorRows.length}件はエラーのためスキップされました。` : '';
+                
+                alert(message + skippedMsg);
+                location.reload();
+                
+            } catch (error) {
+                console.error('Save error:', error);
+                alert('保存中にエラーが発生しました: ' + error.message);
+                saveBtn.disabled = false;
+                saveBtn.innerHTML = '<i class="fas fa-check"></i> 正常データを保存';
+            }
+        }
+
+        function openEditCompanyModal() {
+            if (!currentCompany) return;
+            
+            document.getElementById('company-id').value = currentCompany.id;
+            document.getElementById('company-name-input').value = currentCompany.company_name;
+            document.getElementById('employee-count-input').value = currentCompany.employee_count || 0;
+            document.getElementById('company-status').value = currentCompany.status || 'active';
+            document.getElementById('company-notes').value = currentCompany.notes || '';
+            document.getElementById('company-modal').classList.add('show');
+        }
+
+        function closeCompanyModal() {
+            document.getElementById('company-modal').classList.remove('show');
+            document.getElementById('company-success').classList.remove('show');
+            document.getElementById('company-error').classList.remove('show');
+        }
+
+        document.getElementById('company-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const companyId = document.getElementById('company-id').value;
+            const companyName = document.getElementById('company-name-input').value;
+            const employeeCount = parseInt(document.getElementById('employee-count-input').value);
+            const status = document.getElementById('company-status').value;
+            const notes = document.getElementById('company-notes').value;
+            
+            const successMsg = document.getElementById('company-success');
+            const errorMsg = document.getElementById('company-error');
+            
+            try {
+                const response = await fetch(`tables/companies/${companyId}`, {
+                    method: 'PUT',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        id: companyId,
+                        company_name: companyName,
+                        account_type: currentCompany.account_type,
+                        employee_count: employeeCount,
+                        status: status,
+                        notes: notes,
+                        created_at: currentCompany.created_at
+                    })
+                });
+                
+                if (!response.ok) throw new Error('更新に失敗しました');
+                
+                successMsg.textContent = '企業情報を更新しました';
+                successMsg.classList.add('show');
+                errorMsg.classList.remove('show');
+                
+                setTimeout(() => {
+                    closeCompanyModal();
+                    location.reload();
+                }, 1500);
+                
+            } catch (error) {
+                console.error('Update error:', error);
+                errorMsg.textContent = '更新に失敗しました: ' + error.message;
+                errorMsg.classList.add('show');
+                successMsg.classList.remove('show');
+            }
+        });
+
+        async function uploadEmployeeCsv(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                try {
+                    const text = e.target.result;
+                    const lines = text.split('\n').filter(line => line.trim());
+                    
+                    if (lines.length < 2) {
+                        alert('CSVファイルが空です');
+                        return;
+                    }
+                    
+                    const companyId = getCompanyIdFromUrl();
+                    let successCount = 0;
+                    
+                    for (let i = 1; i < lines.length; i++) {
+                        const cols = lines[i].split(',').map(c => c.trim());
+                        if (cols.length < 4) continue;
+                        
+                        const [name, department, position, hireDate] = cols;
+                        
+                        // LocalStorageに従業員を追加
+                        const employees = JSON.parse(localStorage.getItem('workmetrix_employees') || '[]');
+                        employees.push({
+                            id: 'emp-' + Date.now() + '-' + i,
+                            company_id: companyId,
+                            name: name,
+                            department: department,
+                            position: position,
+                            hire_date: hireDate,
+                            status: 'active',
+                            created_at: new Date().toISOString()
+                        });
+                        localStorage.setItem('workmetrix_employees', JSON.stringify(employees));
+                        
+                        successCount++;
+                    }
+                    
+                    alert(`${successCount}件の従業員データをインポートしました`);
+                    location.reload();
+                    
+                } catch (error) {
+                    console.error('CSV upload error:', error);
+                    alert('CSVアップロードに失敗しました: ' + error.message);
+                }
+            };
+            
+            reader.readAsText(file);
+        }
+
+        async function uploadWorkRecordCsv(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                try {
+                    const text = e.target.result;
+                    const lines = text.split('\n').filter(line => line.trim());
+                    
+                    if (lines.length < 2) {
+                        alert('CSVファイルが空です');
+                        return;
+                    }
+                    
+                    const companyId = getCompanyIdFromUrl();
+                    
+                    const employeesRes = await fetch('tables/employees');
+                    const employeesData = await employeesRes.json();
+                    const employees = (employeesData.data || []).filter(e => e.company_id === companyId);
+                    
+                    let successCount = 0;
+                    
+                    for (let i = 1; i < lines.length; i++) {
+                        const cols = lines[i].split(',').map(c => c.trim());
+                        if (cols.length < 4) continue;
+                        
+                        const [empName, yearMonth, workHours, overtimeHours, nightOvertimeHours, holidayWorkHours] = cols;
+                        
+                        const employee = employees.find(e => e.name === empName);
+                        if (!employee) {
+                            console.warn(`従業員が見つかりません: ${empName}`);
+                            continue;
+                        }
+                        
+                        const overtime = parseInt(overtimeHours) || 0;
+                        const nightOvertime = parseInt(nightOvertimeHours) || 0;
+                        const holidayWork = parseInt(holidayWorkHours) || 0;
+                        
+                        // 新しい係数計算ロジック
+                        let coefficient = 1.0;
+                        coefficient += overtime * 0.01;
+                        coefficient += nightOvertime * 0.02;
+                        coefficient += holidayWork * 0.03;
+                        coefficient = parseFloat(coefficient.toFixed(2));
+                        
+                        // リスクレベル判定
+                        let riskLevel = 'normal';
+                        if (coefficient >= 1.5 || overtime >= 30 || holidayWork >= 16) {
+                            riskLevel = 'high';
+                        } else if (coefficient >= 1.3 || overtime >= 20 || holidayWork >= 8) {
+                            riskLevel = 'medium';
+                        }
+                        
+                        // LocalStorageに勤怠データを追加
+                        const workRecords = JSON.parse(localStorage.getItem('workmetrix_work_records') || '[]');
+                        workRecords.push({
+                            id: 'wr-' + Date.now() + '-' + i,
+                            employee_id: employee.id,
+                            year_month: yearMonth,
+                            work_hours: parseInt(workHours),
+                            overtime_hours: overtime,
+                            night_overtime_hours: nightOvertime,
+                            holiday_work_hours: holidayWork,
+                            coefficient: coefficient,
+                            risk_level: riskLevel,
+                            created_at: new Date().toISOString()
+                        });
+                        localStorage.setItem('workmetrix_work_records', JSON.stringify(workRecords));
+                        
+                        successCount++;
+                    }
+                    
+                    alert(`${successCount}件の勤怠データをインポートしました`);
+                    location.reload();
+                    
+                } catch (error) {
+                    console.error('CSV upload error:', error);
+                    alert('CSVアップロードに失敗しました: ' + error.message);
+                }
+            };
+            
+            reader.readAsText(file);
+        }
+
+        async function loadData(companyId) {
+            try {
+                // LocalStorageからデータ取得
+                const companies = JSON.parse(localStorage.getItem('workmetrix_companies') || '[]');
+                const company = companies.find(c => c.id === companyId);
+
+                if (!company) {
+                    alert('クライアント情報が見つかりません');
+                    window.location.href = 'admin.html';
+                    return;
+                }
+
+                currentCompany = company;
+                document.getElementById('company-name').textContent = company.company_name;
+
+                const allEmployees = JSON.parse(localStorage.getItem('workmetrix_employees') || '[]');
+                const employees = allEmployees.filter(e => e.company_id === companyId);
+
+                const allWorkRecords = JSON.parse(localStorage.getItem('workmetrix_work_records') || '[]');
+
+                const companyRecords = allWorkRecords.filter(wr => {
+                    const emp = employees.find(e => e.id === wr.employee_id);
+                    return emp;
+                });
+
+                const employeeData = employees.map(emp => {
+                    const empRecords = allWorkRecords.filter(wr => wr.employee_id === emp.id);
+                    const latestRecord = empRecords.sort((a, b) => b.year_month.localeCompare(a.year_month))[0];
+
+                    return {
+                        ...emp,
+                        workHours: latestRecord ? latestRecord.work_hours : 0,
+                        overtimeHours: latestRecord ? latestRecord.overtime_hours : 0,
+                        nightOvertimeHours: latestRecord ? (latestRecord.night_overtime_hours || 0) : 0,
+                        holidayWorkHours: latestRecord ? (latestRecord.holiday_work_hours || 0) : 0,
+                        coefficient: latestRecord ? latestRecord.coefficient : 1.0,
+                        riskLevel: latestRecord ? latestRecord.risk_level : 'normal'
+                    };
+                });
+
+                const highRiskCount = employeeData.filter(e => e.riskLevel === 'high').length;
+                const avgCoef = employeeData.length > 0
+                    ? (employeeData.reduce((sum, e) => sum + e.coefficient, 0) / employeeData.length).toFixed(1)
+                    : '0.0';
+                const avgOT = employeeData.length > 0
+                    ? Math.round(employeeData.reduce((sum, e) => sum + e.overtimeHours, 0) / employeeData.length)
+                    : 0;
+
+                document.getElementById('employee-count').textContent = employees.length + '名';
+                document.getElementById('avg-coef').textContent = avgCoef;
+                document.getElementById('high-risk').textContent = highRiskCount + '名';
+
+                document.getElementById('total-employees').textContent = employees.length;
+                document.getElementById('high-risk-count').textContent = highRiskCount;
+                document.getElementById('avg-coefficient').textContent = avgCoef;
+                document.getElementById('avg-overtime').textContent = avgOT + 'h';
+
+                let overallRisk = 'normal';
+                if (highRiskCount > 0) overallRisk = 'high';
+                else if (employeeData.filter(e => e.riskLevel === 'medium').length >= employees.length * 0.3) overallRisk = 'medium';
+
+                const riskBadge = document.getElementById('risk-badge');
+                riskBadge.className = 'risk-badge ' + overallRisk;
+                riskBadge.textContent = overallRisk === 'high' ? '高リスク' : overallRisk === 'medium' ? '中リスク' : '正常';
+
+                const tbody = document.getElementById('employees-tbody');
+                if (employeeData.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="8" style="text-align: center;">従業員データがありません</td></tr>';
+                } else {
+                    tbody.innerHTML = employeeData.map(emp => `
+                        <tr>
+                            <td>${emp.name}</td>
+                            <td>${emp.department}</td>
+                            <td>${emp.position}</td>
+                            <td>${emp.workHours}h</td>
+                            <td>${emp.overtimeHours}h</td>
+                            <td>${emp.nightOvertimeHours}h</td>
+                            <td>${emp.holidayWorkHours}h</td>
+                            <td><strong>${emp.coefficient}</strong></td>
+                            <td>
+                                <span class="risk-badge ${emp.riskLevel}">
+                                    ${emp.riskLevel === 'high' ? '高' : emp.riskLevel === 'medium' ? '中' : '正常'}
+                                </span>
+                            </td>
+                            <td>
+                                <button class="btn-action btn-ai" onclick="showAIComment('${emp.id}', '${emp.name}', ${emp.coefficient}, '${emp.riskLevel}', ${emp.overtimeHours}, ${emp.workHours})" title="AIコメント">
+                                    <i class="fas fa-robot"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    `).join('');
+                }
+
+                createCharts(companyRecords, employees);
+
+            } catch (error) {
+                console.error('Data load error:', error);
+                alert('データの読み込みに失敗しました');
+            }
+        }
+
+        function createCharts(workRecords, employees) {
+            const monthlyData = {};
+            workRecords.forEach(record => {
+                if (!monthlyData[record.year_month]) {
+                    monthlyData[record.year_month] = [];
+                }
+                monthlyData[record.year_month].push(record.coefficient);
+            });
+
+            const months = Object.keys(monthlyData).sort();
+            const avgCoefficients = months.map(month => {
+                const coeffs = monthlyData[month];
+                return (coeffs.reduce((sum, c) => sum + c, 0) / coeffs.length).toFixed(2);
+            });
+
+            const monthlyCtx = document.getElementById('monthlyChart');
+            new Chart(monthlyCtx, {
+                type: 'line',
+                data: {
+                    labels: months.map(m => m.replace('-', '年') + '月'),
+                    datasets: [{
+                        label: '平均係数',
+                        data: avgCoefficients,
+                        borderColor: '#8B5CF6',
+                        backgroundColor: 'rgba(139, 92, 246, 0.1)',
+                        borderWidth: 3,
+                        tension: 0.4,
+                        fill: true,
+                        pointRadius: 5,
+                        pointHoverRadius: 7,
+                        pointBackgroundColor: '#8B5CF6',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 2,
+                            ticks: {
+                                stepSize: 0.5
+                            }
+                        }
+                    }
+                }
+            });
+
+            const deptData = {};
+            workRecords.forEach(record => {
+                const emp = employees.find(e => e.id === record.employee_id);
+                if (emp) {
+                    if (!deptData[emp.department]) {
+                        deptData[emp.department] = [];
+                    }
+                    deptData[emp.department].push(record.coefficient);
+                }
+            });
+
+            const departments = Object.keys(deptData);
+            const deptAvgCoefficients = departments.map(dept => {
+                const coeffs = deptData[dept];
+                return (coeffs.reduce((sum, c) => sum + c, 0) / coeffs.length).toFixed(2);
+            });
+
+            const departmentCtx = document.getElementById('departmentChart');
+            new Chart(departmentCtx, {
+                type: 'bar',
+                data: {
+                    labels: departments,
+                    datasets: [{
+                        label: '平均係数',
+                        data: deptAvgCoefficients,
+                        backgroundColor: [
+                            'rgba(139, 92, 246, 0.8)',
+                            'rgba(236, 72, 153, 0.8)',
+                            'rgba(249, 115, 22, 0.8)',
+                            'rgba(20, 184, 166, 0.8)',
+                            'rgba(59, 130, 246, 0.8)'
+                        ],
+                        borderRadius: 8,
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 2,
+                            ticks: {
+                                stepSize: 0.5
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // AI コメント生成
+        function generateAIComment(coefficient, riskLevel, overtimeHours, workHours) {
+            let comments = [];
+            
+            // マイナス係数の場合
+            if (coefficient < 1.0) {
+                comments.push('✅ <strong>健康的な勤務状況です</strong>');
+                comments.push('');
+                comments.push('<div style="background: #D1FAE5; padding: 1rem; border-radius: 8px; margin: 0.5rem 0;">');
+                comments.push('<strong style="color: #059669;">🌟 評価ポイント：</strong><br>');
+                comments.push('• <strong>理想的な業務負荷</strong>：残業が少なく、ワークライフバランスが非常に良好な状態です<br>');
+                comments.push('• <strong>持続可能な働き方</strong>：長期的に健康を維持しながら働ける環境が実現できています<br>');
+                comments.push('• <strong>メンタルヘルス良好</strong>：過度なストレスがなく、心身ともに健全な状態と推測されます');
+                comments.push('</div>');
+                
+                if (workHours < 160) {
+                    comments.push('');
+                    comments.push('<div style="background: #FEF3C7; padding: 1rem; border-radius: 8px; margin: 0.5rem 0;">');
+                    comments.push('⚠️ <strong>確認が必要なポイント：</strong><br>');
+                    comments.push('勤務時間が標準より少ない状況です。以下の可能性を確認することをお勧めします：<br>');
+                    comments.push('• <strong>業務量が不足</strong>していないか？（スキルに見合った業務が割り当てられているか）<br>');
+                    comments.push('• <strong>成長機会</strong>を求めていないか？（より挑戦的な業務を希望しているか）<br>');
+                    comments.push('• <strong>キャリアの不安</strong>を感じていないか？（このままのスキルで大丈夫か心配していないか）<br>');
+                    comments.push('');
+                    comments.push('<strong>💬 面談での確認例：</strong><br>');
+                    comments.push('「今の業務量は適切？もっと色々な仕事に挑戦したいとか、逆にちょうどいいとか、率直に聞かせてほしい」');
+                    comments.push('</div>');
+                } else {
+                    comments.push('');
+                    comments.push('💡 <strong>このポジティブな状態を活かすために</strong>');
+                    comments.push('• <strong>モデルケースとして社内展開</strong>：効率的な働き方を他のメンバーにも共有することで、組織全体の生産性向上につながります');
+                    comments.push('• <strong>新しいチャレンジの提案</strong>：余裕がある今こそ、新しいスキル習得や業務改善プロジェクトへの参加を提案してみましょう');
+                    comments.push('• <strong>メンターとしての活用</strong>：後輩の指導や育成に時間を使ってもらうことで、組織全体の底上げにつながります');
+                }
+                
+                return comments.join('<br>');
+            }
+            
+            // 高リスクの場合
+            if (riskLevel === 'high') {
+                comments.push('🚨 <strong>【緊急】早急な対応が必要な状態です</strong>');
+                comments.push('');
+                comments.push('<div style="background: #FEE2E2; padding: 1rem; border-radius: 8px; margin: 0.5rem 0;">');
+                comments.push('<strong style="color: #DC2626;">⚠️ このまま放置した場合に想定されるリスク：</strong><br>');
+                comments.push('• <strong>数ヶ月以内の離職の可能性</strong>：過重労働により、既に転職活動を開始している、または真剣に検討している可能性があります<br>');
+                comments.push('• <strong>突然の休職・退職リスク</strong>：心身の限界を迎え、事前相談なく退職届が提出される可能性が高まっています<br>');
+                comments.push('• <strong>メンタル不調の兆候</strong>：慢性的な疲労、集中力低下、ミスの増加など、既に影響が出始めている可能性があります<br>');
+                if (overtimeHours >= 45) {
+                    comments.push('• <strong>法的リスク</strong>：残業' + overtimeHours + '時間は36協定の上限に抵触する可能性があり、労働基準監督署の指導対象となる恐れがあります');
+                }
+                comments.push('</div>');
+                comments.push('');
+                comments.push('💡 <strong>今週中に実施すべき具体的アクション</strong>');
+                comments.push('• <strong>【最優先】本日〜明日中に15分でも個別面談を実施</strong>：「最近大変そうだけど、体調は大丈夫？」と声をかけるだけでも離職防止効果があります');
+                comments.push('• <strong>業務の棚卸しと緊急度の見直し</strong>：本当に今やるべき業務か？他の人でもできる業務はないか？を一緒に確認しましょう');
+                comments.push('• <strong>産業医面談の設定（できれば今週中）</strong>：メンタル不調の早期発見・早期対応が、長期休職を防ぎます');
+                comments.push('• <strong>休暇取得の強制指示</strong>：「忙しいから休めない」という状況こそ、上司から休暇取得を指示することが重要です');
+                comments.push('');
+                comments.push('<div style="background: #DBEAFE; padding: 1rem; border-radius: 8px; border-left: 4px solid #3B82F6;">');
+                comments.push('<strong>💬 面談時の声かけ例：</strong><br>');
+                comments.push('「最近残業が続いているけど、体調は大丈夫？ 無理していない？」<br>');
+                comments.push('「今抱えている業務の中で、誰かに任せられそうなものはある？」<br>');
+                comments.push('「来週は有給を取って、しっかり休んでほしい。業務は調整するから」');
+                comments.push('</div>');
+            }
+            // 中リスクの場合
+            else if (riskLevel === 'medium') {
+                comments.push('⚠️ <strong>【注意】予防的な対応をお勧めします</strong>');
+                comments.push('');
+                comments.push('<div style="background: #FEF3C7; padding: 1rem; border-radius: 8px; margin: 0.5rem 0;">');
+                comments.push('<strong style="color: #D97706;">📊 現在の状態：</strong><br>');
+                comments.push('この状態が<strong>2〜3ヶ月継続すると、高リスク状態に移行</strong>する可能性があります。<br>');
+                comments.push('• <strong>転職意欲</strong>：まだ具体的な行動はしていないが、「このまま続けられるかな」という不安を感じ始めている段階です<br>');
+                comments.push('• <strong>疲労の蓄積</strong>：週末の休息だけでは疲れが取れにくくなってきている可能性があります<br>');
+                comments.push('• <strong>モチベーション</strong>：業務へのやりがいは感じているものの、負荷とのバランスに悩み始めています');
+                comments.push('</div>');
+                comments.push('');
+                comments.push('💡 <strong>今月中に実施すべきアクション</strong>');
+                comments.push('• <strong>週次または隔週の1on1を実施</strong>：「最近の業務で困っていることはある？」「サポートが必要なことはある？」と定期的に確認しましょう');
+                comments.push('• <strong>業務の棚卸しと効率化</strong>：時間のかかっている業務を洗い出し、ツール導入や手順見直しで効率化できないか検討しましょう');
+                comments.push('• <strong>残業時間の推移をウォッチ</strong>：今月より来月、来月より再来月と増加傾向にある場合は要注意です');
+                comments.push('');
+                comments.push('<div style="background: #E0E7FF; padding: 1rem; border-radius: 8px;">');
+                comments.push('<strong>✅ この段階で手を打てば、高リスク化は十分に防げます</strong><br>');
+                comments.push('本人も「気にかけてもらえている」と感じることで、モチベーション維持につながります。');
+                comments.push('</div>');
+            }
+            // 正常の場合
+            else {
+                comments.push('✅ <strong>良好な状態を維持しています</strong>');
+                comments.push('');
+                comments.push('<div style="background: #D1FAE5; padding: 1rem; border-radius: 8px; margin: 0.5rem 0;">');
+                comments.push('<strong style="color: #059669;">🎯 現在の状態：</strong><br>');
+                comments.push('• <strong>健全なワークライフバランス</strong>：仕事とプライベートのバランスが取れており、心身ともに健康な状態を維持できています<br>');
+                comments.push('• <strong>安定したパフォーマンス</strong>：過度な負荷がなく、質の高い業務遂行が期待できる状態です<br>');
+                comments.push('• <strong>離職リスクは低位</strong>：現在の職場環境に満足しており、突然の離職リスクは非常に低い状態です');
+                comments.push('</div>');
+                comments.push('');
+                
+                if (coefficient >= 1.1 && coefficient < 1.3) {
+                    comments.push('💡 <strong>今後の注意点</strong>');
+                    comments.push('• 係数が1.1と、標準よりやや高めです。<strong>この水準が2〜3ヶ月続く場合は、業務量の見直しを検討</strong>してください');
+                    comments.push('• 「まだ大丈夫」と思える今こそ、業務の優先順位を見直す良いタイミングです');
+                    comments.push('');
+                }
+                
+                comments.push('💡 <strong>この良好な状態を維持するために</strong>');
+                comments.push('• <strong>定期的な声かけ</strong>：月に1回程度、「最近調子はどう？」と声をかけるだけで、本人の安心感につながります');
+                comments.push('• <strong>ポジティブなフィードバック</strong>：「いつも安定したパフォーマンスをありがとう」といった承認の言葉が、モチベーション維持に効果的です');
+                comments.push('• <strong>キャリアの対話</strong>：今後どんなスキルを身につけたいか、どんな業務に挑戦したいかを定期的に確認しましょう');
+                comments.push('');
+                comments.push('<div style="background: #E0F2FE; padding: 1rem; border-radius: 8px;">');
+                comments.push('<strong>👍 優秀な人材の流出を防ぐには、「問題が起きてから対応」ではなく、「良好な状態の維持」が重要です。</strong><br>');
+                comments.push('この状態を維持できるよう、引き続きサポートをお願いいたします。');
+                comments.push('</div>');
+            }
+            
+            return comments.join('<br>');
+        }
+        
+        // AIコメントモーダル表示
+        function showAIComment(empId, empName, coefficient, riskLevel, overtimeHours, workHours) {
+            const comment = generateAIComment(coefficient, riskLevel, overtimeHours, workHours);
+            
+            const riskBadgeClass = riskLevel === 'high' ? 'risk-badge high' : 
+                                   riskLevel === 'medium' ? 'risk-badge medium' : 'risk-badge normal';
+            const riskText = riskLevel === 'high' ? '高リスク' : 
+                            riskLevel === 'medium' ? '中リスク' : '正常';
+            
+            const modalHtml = `
+                <div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 10000; display: flex; align-items: center; justify-content: center;" onclick="this.remove()">
+                    <div style="background: white; border-radius: 16px; padding: 2rem; max-width: 600px; width: 90%; max-height: 80vh; overflow-y: auto; box-shadow: 0 20px 50px rgba(0,0,0,0.3);" onclick="event.stopPropagation()">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                            <h2 style="color: #1E3A8A; font-size: 1.5rem; margin: 0;">
+                                <i class="fas fa-robot" style="color: #3B82F6;"></i> AI 分析コメント
+                            </h2>
+                            <button onclick="this.closest('[style*=\\'position: fixed\\']').remove()" style="background: none; border: none; font-size: 1.5rem; color: #6B7280; cursor: pointer;">&times;</button>
+                        </div>
+                        
+                        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 1.5rem; border-radius: 12px; color: white; margin-bottom: 1.5rem;">
+                            <div style="font-size: 1.25rem; font-weight: bold; margin-bottom: 0.5rem;">${empName}</div>
+                            <div style="display: flex; gap: 1rem; align-items: center;">
+                                <span class="${riskBadgeClass}" style="background: rgba(255,255,255,0.2); padding: 0.5rem 1rem; border-radius: 20px;">${riskText}</span>
+                                <span style="font-size: 1.25rem; font-weight: bold;">係数: ${coefficient}</span>
+                            </div>
+                        </div>
+                        
+                        <div style="background: #F9FAFB; padding: 1.5rem; border-radius: 12px; line-height: 1.8; color: #1F2937;">
+                            ${comment}
+                        </div>
+                        
+                        <div style="margin-top: 1.5rem; padding: 1rem; background: #EFF6FF; border-left: 4px solid #3B82F6; border-radius: 8px; font-size: 0.875rem; color: #1E3A8A;">
+                            <strong><i class="fas fa-info-circle"></i> 注意</strong><br>
+                            このコメントはAIによる自動生成です。実際の状況は個別面談等で確認してください。
+                        </div>
+                        
+                        <div style="text-align: center; margin-top: 1.5rem;">
+                            <button onclick="this.closest('[style*=\\'position: fixed\\']').remove()" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; padding: 0.75rem 2rem; border-radius: 8px; font-size: 1rem; cursor: pointer; font-weight: 600;">
+                                閉じる
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.insertAdjacentHTML('beforeend', modalHtml);
+        }
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            const currentUser = checkAuth();
+            if (!currentUser) return;
+
+            document.getElementById('user-name').textContent = currentUser.name;
+
+            const companyId = getCompanyIdFromUrl();
+            if (!companyId) {
+                alert('クライアントIDが指定されていません');
+                window.location.href = 'admin.html';
+                return;
+            }
+
+            await loadData(companyId);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>企業情報登録 - WorkMetrix</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-purple: #8B5CF6;
+            --primary-blue: #3B82F6;
+            --bg-white: #FFFFFF;
+            --bg-light: #F3F4F6;
+            --text-dark: #1F2937;
+            --text-gray: #6B7280;
+            --border-color: #E5E7EB;
+            --success: #10B981;
+            --error: #EF4444;
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            color: var(--text-dark);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .header p {
+            opacity: 0.9;
+        }
+
+        .card {
+            background: var(--bg-white);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            transition: all 0.3s;
+        }
+
+        .back-button:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateX(-5px);
+        }
+
+        .form-section {
+            margin-bottom: 2rem;
+        }
+
+        .form-section-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--primary-purple);
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--bg-light);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .required {
+            color: var(--error);
+            font-size: 0.875rem;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: 0.75rem;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary-purple);
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-help {
+            font-size: 0.875rem;
+            color: var(--text-gray);
+            margin-top: 0.25rem;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 1rem;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-purple) 0%, #6D28D9 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(139, 92, 246, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(139, 92, 246, 0.5);
+        }
+
+        .btn-secondary {
+            background: var(--bg-light);
+            color: var(--text-dark);
+            border: 2px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border-color);
+        }
+
+        .success-message,
+        .error-message {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .success-message {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid var(--success);
+            color: var(--success);
+        }
+
+        .error-message {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid var(--error);
+            color: var(--error);
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 1rem;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="admin.html" class="back-button">
+            <i class="fas fa-arrow-left"></i> 管理画面に戻る
+        </a>
+
+        <div class="header">
+            <h1><i class="fas fa-building"></i> 企業情報登録</h1>
+            <p>新しいクライアント企業を登録します</p>
+        </div>
+
+        <div class="card">
+            <div class="success-message" id="success-message">
+                <i class="fas fa-check-circle"></i> <span id="success-text"></span>
+            </div>
+            <div class="error-message" id="error-message">
+                <i class="fas fa-exclamation-circle"></i> <span id="error-text"></span>
+            </div>
+
+            <form id="company-form">
+                <!-- 基本情報 -->
+                <div class="form-section">
+                    <h3 class="form-section-title">
+                        <i class="fas fa-info-circle"></i> 基本情報
+                    </h3>
+                    <div class="form-grid">
+                        <div class="form-group full-width">
+                            <label>
+                                <i class="fas fa-building"></i> 企業名
+                                <span class="required">*</span>
+                            </label>
+                            <input type="text" id="company-name" required placeholder="例: 株式会社サンプル">
+                        </div>
+
+                        <div class="form-group">
+                            <label>
+                                <i class="fas fa-map-marker-alt"></i> 都道府県
+                                <span class="required">*</span>
+                            </label>
+                            <select id="prefecture" required>
+                                <option value="">選択してください</option>
+                                <option value="北海道">北海道</option>
+                                <option value="青森県">青森県</option>
+                                <option value="岩手県">岩手県</option>
+                                <option value="宮城県">宮城県</option>
+                                <option value="秋田県">秋田県</option>
+                                <option value="山形県">山形県</option>
+                                <option value="福島県">福島県</option>
+                                <option value="茨城県">茨城県</option>
+                                <option value="栃木県">栃木県</option>
+                                <option value="群馬県">群馬県</option>
+                                <option value="埼玉県">埼玉県</option>
+                                <option value="千葉県">千葉県</option>
+                                <option value="東京都">東京都</option>
+                                <option value="神奈川県">神奈川県</option>
+                                <option value="新潟県">新潟県</option>
+                                <option value="富山県">富山県</option>
+                                <option value="石川県">石川県</option>
+                                <option value="福井県">福井県</option>
+                                <option value="山梨県">山梨県</option>
+                                <option value="長野県">長野県</option>
+                                <option value="岐阜県">岐阜県</option>
+                                <option value="静岡県">静岡県</option>
+                                <option value="愛知県">愛知県</option>
+                                <option value="三重県">三重県</option>
+                                <option value="滋賀県">滋賀県</option>
+                                <option value="京都府">京都府</option>
+                                <option value="大阪府">大阪府</option>
+                                <option value="兵庫県">兵庫県</option>
+                                <option value="奈良県">奈良県</option>
+                                <option value="和歌山県">和歌山県</option>
+                                <option value="鳥取県">鳥取県</option>
+                                <option value="島根県">島根県</option>
+                                <option value="岡山県">岡山県</option>
+                                <option value="広島県">広島県</option>
+                                <option value="山口県">山口県</option>
+                                <option value="徳島県">徳島県</option>
+                                <option value="香川県">香川県</option>
+                                <option value="愛媛県">愛媛県</option>
+                                <option value="高知県">高知県</option>
+                                <option value="福岡県">福岡県</option>
+                                <option value="佐賀県">佐賀県</option>
+                                <option value="長崎県">長崎県</option>
+                                <option value="熊本県">熊本県</option>
+                                <option value="大分県">大分県</option>
+                                <option value="宮崎県">宮崎県</option>
+                                <option value="鹿児島県">鹿児島県</option>
+                                <option value="沖縄県">沖縄県</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>
+                                <i class="fas fa-industry"></i> 業種
+                                <span class="required">*</span>
+                            </label>
+                            <select id="industry" required>
+                                <option value="">選択してください</option>
+                                <option value="製造業">製造業</option>
+                                <option value="建設業">建設業</option>
+                                <option value="情報通信業">情報通信業</option>
+                                <option value="運輸業">運輸業</option>
+                                <option value="卸売・小売業">卸売・小売業</option>
+                                <option value="金融・保険業">金融・保険業</option>
+                                <option value="不動産業">不動産業</option>
+                                <option value="飲食・宿泊業">飲食・宿泊業</option>
+                                <option value="医療・福祉">医療・福祉</option>
+                                <option value="教育">教育</option>
+                                <option value="サービス業">サービス業</option>
+                                <option value="その他">その他</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>
+                                <i class="fas fa-users"></i> 従業員数
+                                <span class="required">*</span>
+                            </label>
+                            <input type="number" id="employee-count" required min="1" placeholder="例: 50">
+                            <small class="form-help">概算で構いません</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label>
+                                <i class="fas fa-calendar-alt"></i> 設立年月日
+                            </label>
+                            <input type="date" id="established-date">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 連絡先情報 -->
+                <div class="form-section">
+                    <h3 class="form-section-title">
+                        <i class="fas fa-phone"></i> 連絡先情報
+                    </h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>
+                                <i class="fas fa-user-tie"></i> 担当者名
+                                <span class="required">*</span>
+                            </label>
+                            <input type="text" id="contact-name" required placeholder="例: 山田 太郎">
+                        </div>
+
+                        <div class="form-group">
+                            <label>
+                                <i class="fas fa-envelope"></i> メールアドレス
+                                <span class="required">*</span>
+                            </label>
+                            <input type="email" id="contact-email" required placeholder="例: yamada@example.com">
+                        </div>
+
+                        <div class="form-group">
+                            <label>
+                                <i class="fas fa-phone"></i> 電話番号
+                                <span class="required">*</span>
+                            </label>
+                            <input type="tel" id="contact-phone" required placeholder="例: 03-1234-5678">
+                        </div>
+
+                        <div class="form-group">
+                            <label>
+                                <i class="fas fa-fax"></i> FAX番号
+                            </label>
+                            <input type="tel" id="contact-fax" placeholder="例: 03-1234-5679">
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label>
+                                <i class="fas fa-map-marked-alt"></i> 住所
+                            </label>
+                            <input type="text" id="address" placeholder="例: 東京都千代田区丸の内1-1-1">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 契約情報 -->
+                <div class="form-section">
+                    <h3 class="form-section-title">
+                        <i class="fas fa-file-contract"></i> 契約情報
+                    </h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>
+                                <i class="fas fa-calendar-check"></i> 契約開始日
+                                <span class="required">*</span>
+                            </label>
+                            <input type="date" id="contract-start" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label>
+                                <i class="fas fa-clipboard-list"></i> 契約プラン
+                                <span class="required">*</span>
+                            </label>
+                            <select id="contract-plan" required>
+                                <option value="">選択してください</option>
+                                <option value="basic">ベーシック（50名まで）</option>
+                                <option value="standard">スタンダード（100名まで）</option>
+                                <option value="premium">プレミアム（200名まで）</option>
+                                <option value="enterprise">エンタープライズ（無制限）</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label>
+                                <i class="fas fa-sticky-note"></i> 備考
+                            </label>
+                            <textarea id="notes" placeholder="特記事項があれば入力してください"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button type="button" class="btn btn-secondary" onclick="window.location.href='admin.html'">
+                        <i class="fas fa-times"></i> キャンセル
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-check"></i> 企業を登録
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // 認証チェック
+        function checkAuth() {
+            const userStr = localStorage.getItem('workmetrix_user');
+            if (!userStr) {
+                window.location.href = 'index.html';
+                return null;
+            }
+            const user = JSON.parse(userStr);
+            if (user.role !== 'admin') {
+                alert('管理者権限がありません');
+                window.location.href = 'index.html';
+                return null;
+            }
+            return user;
+        }
+
+        // ページロード時
+        window.addEventListener('DOMContentLoaded', () => {
+            checkAuth();
+            
+            // デフォルト値設定
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('contract-start').value = today;
+        });
+
+        // フォーム送信
+        document.getElementById('company-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const companyId = 'company-' + Date.now();
+            const userId = 'user-' + Date.now();
+            
+            const companyData = {
+                id: companyId,
+                company_name: document.getElementById('company-name').value,
+                prefecture: document.getElementById('prefecture').value,
+                industry: document.getElementById('industry').value,
+                employee_count: parseInt(document.getElementById('employee-count').value),
+                established_date: document.getElementById('established-date').value || null,
+                contact_name: document.getElementById('contact-name').value,
+                contact_email: document.getElementById('contact-email').value,
+                contact_phone: document.getElementById('contact-phone').value,
+                contact_fax: document.getElementById('contact-fax').value || null,
+                address: document.getElementById('address').value || null,
+                contract_start: document.getElementById('contract-start').value,
+                contract_plan: document.getElementById('contract-plan').value,
+                notes: document.getElementById('notes').value || null,
+                account_type: 'client_company',
+                status: 'active',
+                created_at: new Date().toISOString()
+            };
+            
+            try {
+                // LocalStorageに企業を追加
+                const companies = JSON.parse(localStorage.getItem('workmetrix_companies') || '[]');
+                companies.push(companyData);
+                localStorage.setItem('workmetrix_companies', JSON.stringify(companies));
+                
+                // LocalStorageにユーザーを追加
+                const userData = {
+                    id: userId,
+                    email: companyData.contact_email,
+                    password: 'password123', // デフォルトパスワード
+                    name: companyData.contact_name,
+                    role: 'client',
+                    company_id: companyId,
+                    created_at: new Date().toISOString()
+                };
+                
+                const users = JSON.parse(localStorage.getItem('workmetrix_users') || '[]');
+                users.push(userData);
+                localStorage.setItem('workmetrix_users', JSON.stringify(users));
+                
+                // 成功メッセージ
+                document.getElementById('success-text').textContent = 
+                    `企業「${companyData.company_name}」を登録しました。ログインID: ${companyData.contact_email}, 初期パスワード: password123`;
+                document.getElementById('success-message').style.display = 'block';
+                document.getElementById('error-message').style.display = 'none';
+                
+                // フォームリセット
+                document.getElementById('company-form').reset();
+                
+                // 3秒後に管理画面へ
+                setTimeout(() => {
+                    window.location.href = 'admin.html';
+                }, 3000);
+                
+            } catch (error) {
+                document.getElementById('error-text').textContent = error.message;
+                document.getElementById('error-message').style.display = 'block';
+                document.getElementById('success-message').style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
